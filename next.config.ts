@@ -7,6 +7,18 @@ const nextConfig: NextConfig = {
   async redirects() {
     return [{ source: "/package/:id", destination: "/store/:id", permanent: true }];
   },
+  // Browsers must always re-check the service worker so updates roll out.
+  async headers() {
+    return [
+      {
+        source: "/sw.js",
+        headers: [
+          { key: "Cache-Control", value: "no-cache, no-store, must-revalidate" },
+          { key: "Service-Worker-Allowed", value: "/" },
+        ],
+      },
+    ];
+  },
   images: {
     // Package images uploaded to Tebex are served from these hosts.
     remotePatterns: [

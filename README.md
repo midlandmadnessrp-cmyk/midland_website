@@ -31,6 +31,32 @@ In the Tebex panel, add your site's domain to the Headless API allowed origins /
 2. FiveM stores need a Cfx.re login. If the basket has no user yet, the player goes to Tebex's Cfx.re login and comes back to the same page. The package is then added automatically.
 3. **Secure checkout** sends the player to the basket's Tebex checkout link. After paying, they land on `/checkout/complete`.
 
+## Player portal (profile, garage, VIP Coin Store)
+
+`/profile`, `/garage` and `/vip-store` read straight from the Qbox database. The site is also an installable app (PWA) with a
+bottom tab bar on phones: on iOS use Share → Add to Home Screen, on Android use the install prompt.
+
+**Setup**
+
+1. Run `schema.sql` against the Qbox database (creates the `mmrp_*` tables plus a few example VIP items).
+2. Fill in `SESSION_SECRET`, the `QBOX_DB_*` vars, `FIVEM_SERVER_IP` / `FIVEM_SERVER_PORT` and `FIVEM_BRIDGE_SECRET`.
+3. Copy `fivem-bridge/mmrp_app_bridge` into your server's resources, add to `server.cfg`:
+   ```
+   set mmrp_bridge_secret "same value as FIVEM_BRIDGE_SECRET"
+   ensure mmrp_app_bridge
+   ```
+4. In Tebex, give each Server Coin package a console command (turn **off** "require player online" and disable quantity):
+   `mmrp_addcoins {id} 500 {transaction}-coins500`. The last argument makes the grant one-time only.
+
+**Login.** Players log in with Cfx.re through Tebex (same as the store). After that the site keeps its own signed cookie with their Cfx.re id.
+Characters are found through Qbox's `users.fivem` column, and through `mmrp_app_links`, which the bridge fills in whenever someone joins.
+A player must have joined the server at least once.
+
+**Coins & redemption.** Balances live in `mmrp_coin_wallets` (one per Cfx.re account), and every change is recorded in `mmrp_coin_ledger`.
+`POST /api/vip/redeem` takes the coins and queues the order in one database transaction, then calls the bridge webhook. The bridge delivers right away
+(VIP metadata, `qbx_vehicles` vehicle, custom plate, ox_inventory item or money). If the city is offline, it delivers on its next poll / when the character loads. If delivery fails, the coins are refunded automatically.
+Add or edit items in `mmrp_vip_items` (see the payload examples in `schema.sql`).
+
 ## Artwork & copy
 
 Prices, names and descriptions always come from Tebex. `src/lib/catalog.ts` matches packages **by name** to the poster art in
@@ -48,6 +74,14 @@ src/app/rules/page.tsx        City rules (edit the RULES array at the top)
 src/app/store/page.tsx        Store: featured pack, categories, how-it-works, FAQ
 src/app/store/[id]/page.tsx   Package detail page
 src/app/api/basket/route.ts   Basket proxy (create, login, add/remove, quantity, coupons)
+src/app/profile, garage       Player portal pages (Qbox character + vehicles)
+src/app/vip-store             Spend Server Coins (POST /api/vip/redeem)
+src/app/api/server-status     Live player count from dynamic.json / players.json (10s cache)
+src/app/api/auth              Cfx.re login (via Tebex) -> signed portal session
+src/lib/db.ts, qbox.ts        MySQL pool + Qbox queries
+src/lib/fivem.ts              Live server status + bridge webhook
+fivem-bridge/mmrp_app_bridge  FiveM resource: delivery, coins, account linking
+schema.sql                    Coin / VIP tables
 src/app/checkout/complete     Post-payment thank-you page
 src/app/terms                 Terms & refund policy
 src/config.ts                 Public settings (Discord / connect links)

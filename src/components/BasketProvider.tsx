@@ -22,6 +22,7 @@ interface BasketCtx {
   logout: () => Promise<void>;
   checkout: () => void;
   toasts: Toast[];
+  toast: (text: string, tone?: Toast["tone"]) => void;
 }
 
 const Ctx = createContext<BasketCtx | null>(null);
@@ -159,6 +160,7 @@ export function BasketProvider({ children }: { children: ReactNode }) {
       if (basket?.links.checkout) window.location.href = basket.links.checkout;
     },
     toasts,
+    toast,
   };
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;

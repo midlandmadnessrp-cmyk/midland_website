@@ -5,6 +5,8 @@ import { BasketDrawer } from "@/components/BasketDrawer";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
 import { Toasts } from "@/components/Toasts";
+import { BottomNav } from "@/components/BottomNav";
+import { ServiceWorker } from "@/components/ServiceWorker";
 import { getStore } from "@/lib/catalog";
 import { KEYWORDS, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
 import "./globals.css";
@@ -24,9 +26,16 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: `${SITE_NAME} | FiveM Roleplay Server`, description: SITE_DESCRIPTION },
   robots: { index: true, follow: true, googleBot: { index: true, follow: true, "max-image-preview": "large" } },
   formatDetection: { telephone: false },
+  appleWebApp: { capable: true, title: "Midland RP", statusBarStyle: "black-translucent" },
 };
 
-export const viewport: Viewport = { themeColor: "#030503" };
+export const viewport: Viewport = {
+  themeColor: "#030503",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  colorScheme: "dark",
+};
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const art: Record<number, string | null> = {};
@@ -39,14 +48,16 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 
   return (
     <html lang="en-GB" className={`${mont.variable} ${marker.variable}`}>
-      <body className="min-h-dvh font-sans">
+      <body className="min-h-dvh pb-[calc(4rem+env(safe-area-inset-bottom))] font-sans lg:pb-0">
         <BasketProvider>
           <Header />
           <main>{children}</main>
           <Footer />
+          <BottomNav />
           <BasketDrawer artByPackage={art} />
           <Toasts />
         </BasketProvider>
+        <ServiceWorker />
       </body>
     </html>
   );

@@ -24,7 +24,7 @@ export function StoreTabs({ tabs }: { tabs: { id: string; label: string; count?:
   }, [tabs]);
 
   return (
-    <div className="sticky top-20 z-30 border-y border-line bg-ink/85 backdrop-blur-xl">
+    <div className="sticky top-[calc(5rem+env(safe-area-inset-top))] z-30 border-y border-line bg-ink/85 backdrop-blur-xl">
       <div className="mx-auto flex max-w-7xl items-center gap-4 px-4 sm:px-6">
         <nav className="-mx-1 flex flex-1 gap-1 overflow-x-auto py-2.5 [scrollbar-width:none]">
           {tabs.map((t) => (

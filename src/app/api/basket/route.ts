@@ -1,38 +1,6 @@
-import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
 import * as tebex from "@/lib/tebex";
-import type { TebexBasket } from "@/lib/types";
-
-const COOKIE = "mm_basket";
-
-function siteUrl(req: NextRequest) {
-  return (process.env.SITE_URL || req.nextUrl.origin).replace(/\/$/, "");
-}
-
-async function existingBasket(): Promise<TebexBasket | null> {
-  const ident = (await cookies()).get(COOKIE)?.value;
-  if (!ident) return null;
-  try {
-    const basket = await tebex.getBasket(ident);
-    return basket.complete ? null : basket; // paid baskets can't be reused
-  } catch {
-    return null;
-  }
-}
-
-async function ensureBasket(req: NextRequest) {
-  const found = await existingBasket();
-  if (found) return found;
-  const basket = await tebex.createBasket(siteUrl(req));
-  (await cookies()).set(COOKIE, basket.ident, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    path: "/",
-    maxAge: 60 * 60 * 24 * 7,
-  });
-  return basket;
-}
+import { clearBasket, ensureBasket, existingBasket, siteUrl } from "@/lib/basket";
 
 const fail = (message: string, status = 400, extra: object = {}) =>
   NextResponse.json({ error: message, ...extra }, { status });
@@ -77,7 +45,7 @@ export async function POST(req: NextRequest) {
       }
 
       case "reset": {
-        (await cookies()).delete(COOKIE);
+        await clearBasket();
         return NextResponse.json({ basket: null });
       }
     }

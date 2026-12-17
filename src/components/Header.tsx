@@ -16,13 +16,17 @@ const SITE_NAV = [
   { href: "/#join", label: "How to join" },
   { href: "/rules", label: "Rules" },
   { href: "/store", label: "Store" },
+  { href: "/profile", label: "Portal" },
 ];
 
 const STORE_NAV = [
   { href: "/", label: "Home" },
   { href: "/store", label: "Store" },
   { href: "/rules", label: "Rules" },
+  { href: "/profile", label: "Portal" },
 ];
+
+const PORTAL_ROUTES = ["/profile", "/garage", "/vip-store"];
 
 const isStoreRoute = (p: string) => p.startsWith("/store") || p.startsWith("/checkout") || p.startsWith("/terms");
 
@@ -43,11 +47,16 @@ export function Header() {
 
   useEffect(() => setMenu(false), [pathname]);
 
-  const active = (href: string) => (href === "/" ? pathname === "/" : !href.includes("#") && pathname.startsWith(href));
+  const active = (href: string) =>
+    href === "/"
+      ? pathname === "/"
+      : href === "/profile"
+        ? PORTAL_ROUTES.some((r) => pathname.startsWith(r))
+        : !href.includes("#") && pathname.startsWith(href);
 
   return (
     <header
-      className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ${
+      className={`fixed inset-x-0 top-0 z-40 pt-[env(safe-area-inset-top)] transition-all duration-300 ${
         scrolled || menu ? "border-b border-line bg-ink/85 backdrop-blur-xl" : "bg-transparent"
       }`}
     >

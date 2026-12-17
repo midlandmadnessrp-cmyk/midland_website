@@ -4,6 +4,7 @@ import { DISCORD_URL } from "@/lib/site";
 import { PackageCard } from "@/components/PackageCard";
 import { CompareTable } from "@/components/CompareTable";
 import { StoreTabs } from "@/components/StoreChrome";
+import { StoreSwitch } from "@/components/StoreSwitch";
 import { BoltIcon, CheckIcon, DiscordIcon, LockIcon, RepeatIcon, ShieldIcon, UserIcon } from "@/components/Icons";
 import type { StoreCategory } from "@/lib/types";
 import type { Metadata } from "next";
@@ -122,6 +123,7 @@ export default async function StorePage() {
               </li>
             ))}
           </ul>
+          <StoreSwitch active="tebex" />
         </div>
       </section>
 

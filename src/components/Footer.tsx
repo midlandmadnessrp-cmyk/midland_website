@@ -19,6 +19,14 @@ const COLS: { title: string; links: [string, string][] }[] = [
       ["/store#packs", "Supporter packs"],
       ["/store#memberships", "Memberships"],
       ["/store#faq", "Store FAQ"],
+      ["/vip-store", "VIP Coin Store"],
+    ],
+  },
+  {
+    title: "Portal",
+    links: [
+      ["/profile", "My profile"],
+      ["/garage", "My garage"],
     ],
   },
   {
@@ -34,7 +42,7 @@ export function Footer() {
   return (
     <footer className="relative mt-24 border-t border-line bg-panel/60">
       <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-neon to-transparent" />
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-14 sm:px-6 sm:grid-cols-2 md:grid-cols-[1.6fr_1fr_1fr_1fr_1fr]">
         <div>
           <Logo size="lg" />
           <p className="mt-5 max-w-sm text-sm leading-relaxed text-white/50">

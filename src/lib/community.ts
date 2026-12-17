@@ -1,5 +1,6 @@
 import "server-only";
 import { DISCORD_INVITE, JOIN_CODE } from "./site";
+import { getLiveStatus, hasEndpoint } from "./fivem";
 
 export interface DiscordStats {
   members: number;
@@ -25,8 +26,12 @@ export async function getDiscordStats(): Promise<DiscordStats | null> {
   }
 }
 
-/** FiveM server list lookup by cfx.re join code. Refreshed every minute. */
+/** Straight from the server when FIVEM_SERVER_IP is set, otherwise the FiveM server list by join code. */
 export async function getServerStatus(): Promise<ServerStatus | null> {
+  if (hasEndpoint()) {
+    const s = await getLiveStatus();
+    return { online: s.online, players: s.players, maxPlayers: s.maxPlayers };
+  }
   if (!JOIN_CODE) return null;
   try {
     const res = await fetch(`https://servers-frontend.fivem.net/api/servers/single/${JOIN_CODE}`, {

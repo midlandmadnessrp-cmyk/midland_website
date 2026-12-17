@@ -6,7 +6,7 @@ import { CheckIcon, CloseIcon } from "./Icons";
 export function Toasts() {
   const { toasts } = useBasket();
   return (
-    <div className="pointer-events-none fixed bottom-5 left-1/2 z-[60] flex w-[min(92vw,26rem)] -translate-x-1/2 flex-col gap-2" aria-live="polite">
+    <div className="pointer-events-none fixed bottom-[calc(5rem+env(safe-area-inset-bottom))] left-1/2 lg:bottom-5 z-[60] flex w-[min(92vw,26rem)] -translate-x-1/2 flex-col gap-2" aria-live="polite">
       {toasts.map((t) => (
         <div
           key={t.id}

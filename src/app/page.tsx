@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { getDiscordStats, getServerStatus } from "@/lib/community";
-import { CONNECT_URL, DISCORD_URL, FIVEM_CONNECT, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+import { DISCORD_URL, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/lib/site";
+import { CONNECT_LINK } from "@/lib/fivem";
 import { JsonLd } from "@/components/JsonLd";
 import type { Metadata } from "next";
 import { SectionHeading } from "@/components/SectionHeading";
@@ -41,7 +42,7 @@ function fmt(n: number) {
 
 export default async function Home() {
   const [discord, server] = await Promise.all([getDiscordStats(), getServerStatus()]);
-  const playHref = FIVEM_CONNECT || DISCORD_URL;
+  const playHref = CONNECT_LINK || DISCORD_URL;
 
   return (
     <>
@@ -88,9 +89,9 @@ export default async function Home() {
             </p>
 
             <div className="mt-10 flex flex-wrap gap-4">
-              <a href={playHref} className="btn btn-neon !px-7 !py-4 text-sm" {...(FIVEM_CONNECT ? {} : { target: "_blank", rel: "noreferrer" })}>
-                {FIVEM_CONNECT ? <PlayIcon /> : <DiscordIcon className="h-4 w-4" />}
-                {FIVEM_CONNECT ? "Play now" : "Join the Discord"}
+              <a href={playHref} className="btn btn-neon !px-7 !py-4 text-sm" {...(CONNECT_LINK ? {} : { target: "_blank", rel: "noreferrer" })}>
+                {CONNECT_LINK ? <PlayIcon /> : <DiscordIcon className="h-4 w-4" />}
+                {CONNECT_LINK ? "Play now" : "Join the Discord"}
               </a>
               <Link href="/#join" className="btn btn-ghost !px-7 !py-4 text-sm">
                 How to join
@@ -233,10 +234,10 @@ export default async function Home() {
             {
               icon: <ServerIcon />,
               title: "Connect",
-              text: CONNECT_URL
+              text: CONNECT_LINK
                 ? "Hit connect below, or search Midland Madness in the FiveM server list."
                 : "Search Midland Madness in the FiveM server list, or grab the connect link from our Discord.",
-              cta: CONNECT_URL ? { href: FIVEM_CONNECT, label: "Connect now" } : { href: DISCORD_URL, label: "Get connect link" },
+              cta: CONNECT_LINK ? { href: CONNECT_LINK, label: "Connect now" } : { href: DISCORD_URL, label: "Get connect link" },
             },
           ].map((s, i) => (
             <li key={s.title} className="frame">

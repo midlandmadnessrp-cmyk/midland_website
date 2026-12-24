@@ -7,5 +7,5 @@ export const Config = {
   /** Use a never-expiring invite. Its live member/online counts show on the home page. */
   discordUrl: "https://discord.gg/uHv6gRA5e",
   /** Your cfx.re/join/xxxxxx link. Enables "Play now" and the live player count. Leave empty until listed. */
-  connectUrl: "",
+  connectUrl: "https://cfx.re/join/vg3yoq",
 } as const;

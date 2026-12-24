@@ -8,7 +8,7 @@ const ITEMS = [
   { href: "/", label: "Home", icon: HomeIcon, match: (p: string) => p === "/" || p.startsWith("/rules") },
   { href: "/store", label: "Store", icon: BagIcon, match: (p: string) => p.startsWith("/store") || p.startsWith("/vip-store") || p.startsWith("/checkout") },
   { href: "/garage", label: "Garage", icon: GarageIcon, match: (p: string) => p.startsWith("/garage") },
-  { href: "/profile", label: "Profile", icon: UserIcon, match: (p: string) => p.startsWith("/profile") },
+  { href: "/profile", label: "Profile", icon: UserIcon, match: (p: string) => p.startsWith("/profile") || p.startsWith("/inventory") },
 ];
 
 /** App-style tab bar on phones (and the installed PWA). Hidden on desktop where the header nav shows. */

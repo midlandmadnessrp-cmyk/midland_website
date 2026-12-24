@@ -27,6 +27,7 @@ const COLS: { title: string; links: [string, string][] }[] = [
     links: [
       ["/profile", "My profile"],
       ["/garage", "My garage"],
+      ["/inventory", "My inventory"],
     ],
   },
   {

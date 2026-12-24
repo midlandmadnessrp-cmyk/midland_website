@@ -39,7 +39,7 @@ bottom tab bar on phones: on iOS use Share → Add to Home Screen, on Android us
 **Setup**
 
 1. Run `schema.sql` against the Qbox database (creates the `mmrp_*` tables plus a few example VIP items).
-2. Fill in `SESSION_SECRET`, the `QBOX_DB_*` vars, `FIVEM_SERVER_IP` / `FIVEM_SERVER_PORT` and `FIVEM_BRIDGE_SECRET`.
+2. Fill in `SESSION_SECRET`, `MYSQL_CONNECTION_STRING` (or the `QBOX_DB_*` vars), `FIVEM_SERVER_IP` / `FIVEM_SERVER_PORT` and `FIVEM_BRIDGE_SECRET`.
 3. Copy `fivem-bridge/mmrp_app_bridge` into your server's resources, add to `server.cfg`:
    ```
    set mmrp_bridge_secret "same value as FIVEM_BRIDGE_SECRET"
@@ -48,9 +48,10 @@ bottom tab bar on phones: on iOS use Share → Add to Home Screen, on Android us
 4. In Tebex, give each Server Coin package a console command (turn **off** "require player online" and disable quantity):
    `mmrp_addcoins {id} 500 {transaction}-coins500`. The last argument makes the grant one-time only.
 
-**Login.** Players log in with Cfx.re through Tebex (same as the store). After that the site keeps its own signed cookie with their Cfx.re id.
-Characters are found through Qbox's `users.fivem` column, and through `mmrp_app_links`, which the bridge fills in whenever someone joins.
-A player must have joined the server at least once.
+**Login.** Players log in with Cfx.re directly (`src/lib/cfx.ts`, forum.cfx.re User API Keys, `session_info` only). No Tebex token is needed. Cfx.re only redirects to real https:// sites, so with `npm run dev` on localhost the button signs in as the player set in `DEV_FIVEM_ID` instead (never on a live site).
+The key is used once to read their account id and revoked; the site then keeps its own signed cookie.
+Characters are found through `players.fivem` (filled by `qbx_core/server/identifiers.lua`), Qbox's `users.fivem` and `mmrp_app_links`.
+A player must have joined the server at least once with their Cfx.re account linked to FiveM.
 
 **Coins & redemption.** Balances live in `mmrp_coin_wallets` (one per Cfx.re account), and every change is recorded in `mmrp_coin_ledger`.
 `POST /api/vip/redeem` takes the coins and queues the order in one database transaction, then calls the bridge webhook. The bridge delivers right away
@@ -74,10 +75,10 @@ src/app/rules/page.tsx        City rules (edit the RULES array at the top)
 src/app/store/page.tsx        Store: featured pack, categories, how-it-works, FAQ
 src/app/store/[id]/page.tsx   Package detail page
 src/app/api/basket/route.ts   Basket proxy (create, login, add/remove, quantity, coupons)
-src/app/profile, garage       Player portal pages (Qbox character + vehicles)
+src/app/profile, garage, inventory  Player portal pages (Qbox character, vehicles, items)
 src/app/vip-store             Spend Server Coins (POST /api/vip/redeem)
 src/app/api/server-status     Live player count from dynamic.json / players.json (10s cache)
-src/app/api/auth              Cfx.re login (via Tebex) -> signed portal session
+src/app/api/auth              Cfx.re login -> signed portal session
 src/lib/db.ts, qbox.ts        MySQL pool + Qbox queries
 src/lib/fivem.ts              Live server status + bridge webhook
 fivem-bridge/mmrp_app_bridge  FiveM resource: delivery, coins, account linking

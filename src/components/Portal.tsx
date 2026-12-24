@@ -23,6 +23,9 @@ export function PortalHero({ title, brush, sub }: { title: string; brush: string
 
 const AUTH_ERRORS: Record<string, string> = {
   failed: "The Cfx.re login didn't complete. Please try again.",
+  expired: "That login took too long or was started in another browser. Please try again.",
+  https: "Cfx.re login only works when this website runs on https://.",
+  setup: "Pick your character first: close the site and run START-WEBSITE.bat again.",
   unavailable: "Logging in isn't switched on yet. Check back soon.",
 };
 

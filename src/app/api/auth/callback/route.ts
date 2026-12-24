@@ -1,15 +1,19 @@
+import { cookies } from "next/headers";
 import { NextResponse, type NextRequest } from "next/server";
-import { existingBasket, siteUrl } from "@/lib/basket";
-import { safeNext, setSession } from "@/lib/session";
+import { siteUrl } from "@/lib/basket";
+import { finishCfxLogin } from "@/lib/cfx";
+import { CHAR_COOKIE } from "@/lib/portal";
+import { authReady, setSession } from "@/lib/session";
 
-/** Tebex sends players here after the Cfx.re login. The basket (verified with Tebex) tells us who they are. */
+/** Cfx.re sends players back here with an encrypted reply that only this browser's login can open. */
 export async function GET(req: NextRequest) {
-  const next = safeNext(req.nextUrl.searchParams.get("next"));
   const site = siteUrl(req);
-  const basket = await existingBasket();
+  if (!authReady()) return NextResponse.redirect(`${site}/profile?auth=unavailable`);
 
-  if (!basket?.username_id) return NextResponse.redirect(`${site}${next}${next.includes("?") ? "&" : "?"}auth=failed`);
+  const login = await finishCfxLogin(req.nextUrl.searchParams.get("payload"));
+  if (!login.ok) return NextResponse.redirect(`${site}${login.next}${login.next.includes("?") ? "&" : "?"}auth=${login.code}`);
 
-  await setSession(String(basket.username_id), basket.username ?? "Player");
-  return NextResponse.redirect(`${site}${next}`);
+  await setSession(login.id, login.name);
+  (await cookies()).delete(CHAR_COOKIE);
+  return NextResponse.redirect(`${site}${login.next}`);
 }

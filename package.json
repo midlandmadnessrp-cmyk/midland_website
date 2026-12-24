@@ -10,7 +10,7 @@
   },
   "dependencies": {
     "mysql2": "^3.11.5",
-    "next": "^15.5.27",
+    "next": "^15.5.31",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
     "server-only": "^0.0.1"
@@ -23,5 +23,8 @@
     "postcss": "^8.5.28",
     "tailwindcss": "^4.3.3",
     "typescript": "^5.9.3"
+  },
+  "overrides": {
+    "postcss": "$postcss"
   }
 }

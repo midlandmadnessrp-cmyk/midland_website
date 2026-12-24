@@ -2,12 +2,13 @@ import "server-only";
 import { cookies } from "next/headers";
 import type { NextRequest } from "next/server";
 import * as tebex from "./tebex";
+import { SITE_URL } from "./site";
 import type { TebexBasket } from "./types";
 
 const COOKIE = "mm_basket";
 
 export function siteUrl(req: NextRequest) {
-  return (process.env.SITE_URL || req.nextUrl.origin).replace(/\/$/, "");
+  return process.env.SITE_URL || process.env.NODE_ENV === "production" ? SITE_URL : req.nextUrl.origin;
 }
 
 export async function existingBasket(): Promise<TebexBasket | null> {

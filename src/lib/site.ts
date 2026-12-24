@@ -11,7 +11,7 @@ export const FIVEM_CONNECT = JOIN_CODE ? `fivem://connect/cfx.re/join/${JOIN_COD
 
 /* ---------- SEO ---------- */
 /** Server-only: the deployed domain, from the SITE_URL env var. */
-export const SITE_URL = (process.env.SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+export const SITE_URL = (process.env.SITE_URL || (process.env.NODE_ENV === "production" ? "https://www.mmrp.co.uk" : "http://localhost:3000")).replace(/\/$/, "");
 export const SITE_NAME = "Midland Madness Roleplay";
 export const SITE_DESCRIPTION =
   "Midland Madness is a FiveM roleplay server. Get a job, build a crew, own a business, buy a home and drive custom vehicles. Join our Discord and start your story today.";

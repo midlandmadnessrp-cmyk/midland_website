@@ -5,3 +5,11 @@ out
 .env.local
 *.tsbuildinfo
 next-env.d.ts
+
+# Only used on this computer
+START-WEBSITE.bat
+CHANGE-SETTINGS.bat
+setup-website.mjs
+
+# Game server files
+qbx_core/

@@ -3,17 +3,28 @@ import type { Metadata } from "next";
 import { accountFor, loadPortal } from "@/lib/portal";
 import { getLiveStatus } from "@/lib/fivem";
 import { coins, pounds } from "@/lib/format";
-import type { Character } from "@/lib/qbox";
-import { PortalGate, PortalHero, StatCard } from "@/components/Portal";
+import { getCoinHistory, getExtras, type Character, type CharacterExtras, type CoinEntry } from "@/lib/qbox";
+import { CharacterCards } from "@/components/CharacterCards";
+import { Meter, PortalGate, PortalHero, StatCard } from "@/components/Portal";
 import { PortalTabs } from "@/components/PortalChrome";
 import { LiveServerCard } from "@/components/LiveServerCard";
-import { ArrowIcon, BagIcon, BriefcaseIcon, CoinIcon, CrownIcon, GarageIcon, ShieldIcon, StarIcon, UsersIcon } from "@/components/Icons";
+import { ArrowIcon, BagIcon, BoltIcon, BriefcaseIcon, CheckIcon, CloseIcon, CoinIcon, CrownIcon, GarageIcon, HeartIcon, HomeIcon, ShieldIcon, StarIcon, UsersIcon } from "@/components/Icons";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "My Profile", robots: { index: false, follow: false } };
 
 export default async function ProfilePage({ searchParams }: { searchParams: Promise<{ auth?: string }> }) {
   const [{ auth }, portal, status] = await Promise.all([searchParams, loadPortal(), getLiveStatus()]);
+
+  let extras: CharacterExtras = { groups: [], properties: [] };
+  let history: CoinEntry[] = [];
+  if (portal.state === "ready") {
+    try {
+      [extras, history] = await Promise.all([getExtras(portal.character), getCoinHistory(portal.session.id)]);
+    } catch (err) {
+      console.error("[profile]", err);
+    }
+  }
 
   return (
     <>
@@ -23,7 +34,17 @@ export default async function ProfilePage({ searchParams }: { searchParams: Prom
       <div className="mx-auto max-w-7xl px-4 pt-10 sm:px-6">
         {portal.state === "ready" ? (
           <div className="grid items-start gap-6 lg:grid-cols-[1fr_22rem]">
-            <ProfileBody c={portal.character} coinBalance={portal.coins} />
+            <div className="grid min-w-0 gap-6">
+              {portal.characters.length > 1 && (
+                <section>
+                  <h2 className="mb-4 text-xl font-black text-white uppercase italic">Your characters</h2>
+                  <CharacterCards characters={portal.characters.map((c) => ({ citizenid: c.citizenid, name: c.name, job: c.job.label }))} current={portal.character.citizenid} />
+                </section>
+              )}
+              <ProfileBody c={portal.character} coinBalance={portal.coins} />
+              <Life c={portal.character} extras={extras} />
+              {history.length > 0 && <CoinHistory entries={history} />}
+            </div>
             <aside className="grid gap-6">
               <LiveServerCard initial={status} />
               <QuickLinks />
@@ -47,6 +68,9 @@ function ProfileBody({ c, coinBalance }: { c: Character; coinBalance: number }) 
     ["Date of birth", c.birthdate],
     ["Nationality", c.nationality],
     ["Phone", c.phone],
+    ["Bank account", c.account],
+    ["Blood type", c.bloodtype],
+    ...(c.callsign ? ([["Callsign", c.callsign]] as [string, string][]) : []),
     ["Last in the city", c.lastSeen ? new Date(c.lastSeen.replace(" ", "T")).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" }) : null],
   ];
 
@@ -147,11 +171,115 @@ function Affiliation({ icon, label, title, grade, level, tags, live }: { icon: R
   );
 }
 
+function Panel({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <div className="frame [--c:12px]">
+      <div className="frame-in h-full p-6">
+        <p className="eyebrow mb-5 !text-[0.6rem] text-white/55">{title}</p>
+        {children}
+      </div>
+    </div>
+  );
+}
+
+function Life({ c, extras }: { c: Character; extras: CharacterExtras }) {
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      <Panel title="Condition">
+        <div className="grid gap-3.5">
+          <Meter label="Health" value={c.vitals.health} icon={<HeartIcon className="h-3.5 w-3.5" />} />
+          <Meter label="Armour" value={c.vitals.armour} icon={<ShieldIcon className="h-3.5 w-3.5" />} />
+          <Meter label="Food" value={c.vitals.hunger} icon={<BagIcon className="h-3.5 w-3.5" />} />
+          <Meter label="Water" value={c.vitals.thirst} icon={<BoltIcon className="h-3.5 w-3.5" />} />
+          <p className="text-xs text-white/55">Stress {c.vitals.stress}%</p>
+        </div>
+      </Panel>
+
+      <Panel title="Licences">
+        {c.licences.length ? (
+          <ul className="grid gap-2.5">
+            {c.licences.map((l) => (
+              <li key={l.label} className={`flex items-center justify-between text-sm font-semibold ${l.held ? "text-white" : "text-white/45"}`}>
+                {l.label}
+                <span className={`flex items-center gap-1.5 text-xs ${l.held ? "text-neon" : ""}`}>
+                  {l.held ? <CheckIcon className="h-4 w-4" /> : <CloseIcon className="h-4 w-4" />}
+                  {l.held ? "Valid" : "Not held"}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-white/55">No licences on record.</p>
+        )}
+      </Panel>
+
+      <Panel title="Properties">
+        {extras.properties.length ? (
+          <ul className="grid gap-2.5">
+            {extras.properties.map((p) => (
+              <li key={p.id} className="flex items-center gap-2.5 text-sm font-semibold text-white">
+                <HomeIcon className="h-4 w-4 text-neon" /> {p.name}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-white/55">No homes owned yet.</p>
+        )}
+      </Panel>
+
+      <Panel title="Other jobs and gangs">
+        {extras.groups.length ? (
+          <ul className="grid gap-2.5">
+            {extras.groups.map((g) => (
+              <li key={`${g.type}-${g.name}`} className="flex items-center justify-between text-sm font-semibold text-white">
+                {g.label}
+                <span className="text-xs text-white/55 capitalize">
+                  {g.type} · grade {g.level}
+                </span>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-sm text-white/55">Nothing besides your active job.</p>
+        )}
+      </Panel>
+    </div>
+  );
+}
+
+const REASONS: Record<CoinEntry["reason"], string> = { tebex: "Store purchase", redeem: "VIP Store", refund: "Refund", admin: "Staff adjustment" };
+
+function CoinHistory({ entries }: { entries: CoinEntry[] }) {
+  return (
+    <section>
+      <h2 className="mb-4 text-xl font-black text-white uppercase italic">Coin history</h2>
+      <div className="overflow-hidden rounded-2xl border border-white/10">
+        {entries.map((e) => (
+          <div key={e.id} className="flex items-center justify-between gap-4 border-b border-white/5 bg-panel-2 px-5 py-3.5 last:border-0">
+            <div className="min-w-0">
+              <p className="truncate text-sm font-bold text-white">{e.note || REASONS[e.reason]}</p>
+              <p className="text-xs text-white/50">{new Date(e.createdAt.replace(" ", "T")).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" })}</p>
+            </div>
+            <div className="text-right">
+              <p className={`font-black ${e.delta > 0 ? "text-neon" : "text-white/80"}`}>
+                {e.delta > 0 ? "+" : ""}
+                {coins(e.delta)}
+              </p>
+              <p className="text-xs text-white/50">Balance {coins(e.balance)}</p>
+            </div>
+          </div>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 function QuickLinks() {
   return (
     <div className="grid gap-px overflow-hidden rounded-2xl border border-white/10 bg-white/10">
       {[
         { href: "/garage", icon: <GarageIcon />, t: "Virtual garage", d: "Fuel, engine and body for every car you own." },
+        { href: "/inventory", icon: <BagIcon />, t: "Inventory", d: "See what your character is carrying." },
         { href: "/vip-store", icon: <CrownIcon />, t: "VIP Store", d: "Spend Server Coins on perks, plates and cars." },
         { href: "/store", icon: <StarIcon className="h-5 w-5" />, t: "Get Server Coins", d: "Top up through the Tebex store." },
       ].map((l) => (

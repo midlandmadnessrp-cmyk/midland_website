@@ -1,10 +1,22 @@
 import "server-only";
-import type { Character, Redemption, Vehicle, VipItem } from "./qbox";
+import type { Character, CharacterExtras, CoinEntry, InventoryItem, Redemption, Vehicle, VipItem } from "./qbox";
 
 /** PORTAL_DEMO=true in development: fake portal data so the pages can be previewed without a database. */
 export const isDemo = () => process.env.NODE_ENV !== "production" && process.env.PORTAL_DEMO === "true";
 
 export const DEMO_FIVEM_ID = "1";
+
+const DEMO_LIFE = {
+  bloodtype: "O+",
+  account: "UK01MMRP123456",
+  callsign: null,
+  vitals: { health: 92, armour: 40, hunger: 71, thirst: 55, stress: 18 },
+  licences: [
+    { label: "ID", held: true },
+    { label: "Driver", held: true },
+    { label: "Weapon", held: false },
+  ],
+};
 
 export const DEMO_CHARACTERS: Character[] = [
   {
@@ -21,6 +33,7 @@ export const DEMO_CHARACTERS: Character[] = [
     gang: { name: "peaky", label: "Peaky Blinders", grade: "Lieutenant", level: 2, isboss: false },
     vip: { tier: "Gold", expires: Math.floor(Date.now() / 1000) + 86400 * 21 },
     lastSeen: new Date().toISOString().slice(0, 19).replace("T", " "),
+    ...DEMO_LIFE,
   },
   {
     citizenid: "MMR77102",
@@ -36,7 +49,24 @@ export const DEMO_CHARACTERS: Character[] = [
     gang: null,
     vip: null,
     lastSeen: "2026-12-01 21:14:00",
+    ...DEMO_LIFE,
   },
+];
+
+export const DEMO_EXTRAS: CharacterExtras = {
+  groups: [{ name: "taxi", label: "Taxi", type: "job", level: 1 }],
+  properties: [{ id: 1, name: "Grove Street 12" }],
+};
+
+export const DEMO_INVENTORY: InventoryItem[] = [
+  { slot: 1, label: "Phone", count: 1, detail: null, weapon: false },
+  { slot: 2, label: "Water", count: 4, detail: null, weapon: false },
+  { slot: 3, label: "Pistol", count: 1, detail: "Ammo 12", weapon: true },
+];
+
+export const DEMO_COIN_HISTORY: CoinEntry[] = [
+  { id: 2, delta: -1000, balance: 1850, reason: "redeem", note: "VIP Gold (30 days)", createdAt: "2026-12-06 19:02:00" },
+  { id: 1, delta: 2850, balance: 2850, reason: "tebex", note: null, createdAt: "2026-12-05 12:00:00" },
 ];
 
 export const DEMO_VEHICLES: Vehicle[] = [

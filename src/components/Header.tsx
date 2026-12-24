@@ -26,7 +26,7 @@ const STORE_NAV = [
   { href: "/profile", label: "Portal" },
 ];
 
-const PORTAL_ROUTES = ["/profile", "/garage", "/vip-store"];
+const PORTAL_ROUTES = ["/profile", "/garage", "/inventory", "/vip-store"];
 
 const isStoreRoute = (p: string) => p.startsWith("/store") || p.startsWith("/checkout") || p.startsWith("/terms");
 

@@ -11,6 +11,7 @@ import type { Account } from "@/lib/portal";
 const TABS = [
   { href: "/profile", label: "Profile" },
   { href: "/garage", label: "Garage" },
+  { href: "/inventory", label: "Inventory" },
   { href: "/vip-store", label: "VIP Store" },
 ];
 
@@ -62,10 +63,11 @@ function AccountControls({ account }: { account: Account }) {
 
   const logout = async () => {
     setBusy(true);
-    await post("/api/auth/logout");
+    const { ok } = await post("/api/auth/logout").catch(() => ({ ok: false }));
+    setBusy(false);
+    if (!ok) return toast("Couldn't log out. Please try again.", "err");
     toast("Logged out");
     router.refresh();
-    setBusy(false);
   };
 
   return (

@@ -12,9 +12,14 @@ const decode = (s: string) => {
   }
 };
 
-/** MYSQL_CONNECTION_STRING (same mysql://user:pass@host:port/db value as server.cfg) wins over the QBOX_DB_* vars. */
+/**
+ * MYSQL_CONNECTION_STRING (same mysql://user:pass@host:port/db value as server.cfg) wins over the QBOX_DB_* vars.
+ * Also accepts it pasted with quotes or as the whole `set mysql_connection_string "..."` line.
+ */
 function connection() {
-  const m = env("MYSQL_CONNECTION_STRING").match(/^(?:mysql|mariadb):\/\/([^:@/]+)(?::(.*))?@([^:@/]+)(?::(\d+))?\/([^?]+)/);
+  const raw = env("MYSQL_CONNECTION_STRING");
+  const m = raw.match(/(?:mysql|mariadb):\/\/([^:@/\s]+)(?::(.*))?@([^:@/\s]+)(?::(\d+))?\/([^?"'\s]+)/i);
+  if (raw && !m) console.error("[db] MYSQL_CONNECTION_STRING is set but isn't a mysql://user:password@host:3306/database address.");
   if (m) return { user: decode(m[1]), password: decode(m[2] ?? ""), host: m[3], port: Number(m[4]) || 3306, database: decode(m[5]) };
   return {
     host: env("QBOX_DB_HOST"),
